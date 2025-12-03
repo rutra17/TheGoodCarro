@@ -1,0 +1,430 @@
+[
+    {
+        "id": "c632605e64a65ba3",
+        "type": "tab",
+        "label": "Monitoramento Max Verstappen",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "dca797dc8ecba962",
+        "type": "http in",
+        "z": "c632605e64a65ba3",
+        "name": "Recebe Dados Python",
+        "url": "/dados-robo",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 140,
+        "y": 160,
+        "wires": [
+            [
+                "702891663936219e",
+                "35ffb17e46c25b2b",
+                "ce88bf80086db0dc",
+                "0fd1c8a07516ba0b",
+                "0fc7e7af25f0120c"
+            ]
+        ]
+    },
+    {
+        "id": "36f8f7700816d52e",
+        "type": "http response",
+        "z": "c632605e64a65ba3",
+        "name": "Resposta com Comando",
+        "statusCode": "200",
+        "headers": {},
+        "x": 610,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "0fc7e7af25f0120c",
+        "type": "function",
+        "z": "c632605e64a65ba3",
+        "name": "Anexar Comando",
+        "func": "// Verifica a variável global 'estado_motor' definida pelo switch\nvar ligar = flow.get('estado_motor') || false;\n\n// Prepara a resposta JSON para o Python\nmsg.payload = {\n    \"comando\": ligar ? \"ligar\" : \"desligar\"\n};\n\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 80,
+        "wires": [
+            [
+                "36f8f7700816d52e"
+            ]
+        ]
+    },
+    {
+        "id": "f0e54d5ac126be70",
+        "type": "ui_switch",
+        "z": "c632605e64a65ba3",
+        "name": "Botão Power",
+        "label": "MOTOR GERAL",
+        "tooltip": "",
+        "group": "grp_motors",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "decouple": "false",
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "animate": true,
+        "className": "",
+        "x": 130,
+        "y": 360,
+        "wires": [
+            [
+                "fc6625120e05f159"
+            ]
+        ]
+    },
+    {
+        "id": "fc6625120e05f159",
+        "type": "change",
+        "z": "c632605e64a65ba3",
+        "name": "Salvar Estado",
+        "rules": [
+            {
+                "t": "set",
+                "p": "estado_motor",
+                "pt": "flow",
+                "to": "payload",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 140,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "702891663936219e",
+        "type": "debug",
+        "z": "c632605e64a65ba3",
+        "name": "Ver JSON Bruto",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 380,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "35ffb17e46c25b2b",
+        "type": "function",
+        "z": "c632605e64a65ba3",
+        "name": "Extrair Sensores",
+        "func": "var dist_E = { payload: msg.payload.sensors.L, topic: \"Esquerda\" };\nvar dist_C = { payload: msg.payload.sensors.C, topic: \"Centro\" };\nvar dist_D = { payload: msg.payload.sensors.R, topic: \"Direita\" };\nreturn [dist_E, dist_C, dist_D];",
+        "outputs": 3,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 240,
+        "wires": [
+            [
+                "7e4fe01d3bdb314e"
+            ],
+            [
+                "7e4fe01d3bdb314e",
+                "3057f67c013b65a7"
+            ],
+            [
+                "7e4fe01d3bdb314e"
+            ]
+        ]
+    },
+    {
+        "id": "7e4fe01d3bdb314e",
+        "type": "ui_chart",
+        "z": "c632605e64a65ba3",
+        "name": "Gráfico Distância",
+        "group": "grp_sensors",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "label": "Sensores de Distância (m)",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "5",
+        "removeOlder": "30",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "1",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 630,
+        "y": 240,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ce88bf80086db0dc",
+        "type": "function",
+        "z": "c632605e64a65ba3",
+        "name": "Extrair Velocidade",
+        "func": "var vel_L = { payload: msg.payload.motors.vL };\nvar vel_R = { payload: msg.payload.motors.vR };\nreturn [vel_L, vel_R];",
+        "outputs": 2,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 340,
+        "wires": [
+            [
+                "83adb597a743022a"
+            ],
+            [
+                "c94fb9d19d6985c0"
+            ]
+        ]
+    },
+    {
+        "id": "83adb597a743022a",
+        "type": "ui_gauge",
+        "z": "c632605e64a65ba3",
+        "name": "Motor Esq",
+        "group": "grp_motors",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Motor Esquerdo",
+        "label": "units",
+        "format": "{{value | number:1}}",
+        "min": "-50",
+        "max": "50",
+        "colors": [
+            "#ca3838",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 610,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "c94fb9d19d6985c0",
+        "type": "ui_gauge",
+        "z": "c632605e64a65ba3",
+        "name": "Motor Dir",
+        "group": "grp_motors",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Motor Direito",
+        "label": "units",
+        "format": "{{value | number:1}}",
+        "min": "-50",
+        "max": "50",
+        "colors": [
+            "#ca3838",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 610,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "0fd1c8a07516ba0b",
+        "type": "function",
+        "z": "c632605e64a65ba3",
+        "name": "Posição e Status",
+        "func": "var posX = { payload: msg.payload.position.x.toFixed(2) };\nvar posY = { payload: msg.payload.position.y.toFixed(2) };\nvar status = { payload: msg.payload.status };\nreturn [posX, posY, status];",
+        "outputs": 3,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 440,
+        "wires": [
+            [
+                "9bcc4d07d10e7ec5"
+            ],
+            [
+                "3f3bda6e035a8fca"
+            ],
+            [
+                "2128b44232c751c1"
+            ]
+        ]
+    },
+    {
+        "id": "9bcc4d07d10e7ec5",
+        "type": "ui_text",
+        "z": "c632605e64a65ba3",
+        "group": "grp_info",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Posição X (Lateral)",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 630,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "3f3bda6e035a8fca",
+        "type": "ui_text",
+        "z": "c632605e64a65ba3",
+        "group": "grp_info",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Posição Y (Progresso)",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 640,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "2128b44232c751c1",
+        "type": "ui_text",
+        "z": "c632605e64a65ba3",
+        "group": "grp_info",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Status do Robô",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 620,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "3057f67c013b65a7",
+        "type": "ui_text",
+        "z": "c632605e64a65ba3",
+        "group": "grp_info",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Alerta de Obstáculo",
+        "format": "{{msg.payload < 2.0 ? \"PERIGO\" : \"LIVRE\"}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 630,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "grp_motors",
+        "type": "ui_group",
+        "name": "Controle de Motores",
+        "tab": "tab_dashboard",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "grp_sensors",
+        "type": "ui_group",
+        "name": "Sensores (Lidar/Ultrassom)",
+        "tab": "tab_dashboard",
+        "order": 1,
+        "disp": true,
+        "width": "12",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "grp_info",
+        "type": "ui_group",
+        "name": "Informações de Navegação",
+        "tab": "tab_dashboard",
+        "order": 3,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "tab_dashboard",
+        "type": "ui_tab",
+        "name": "Robô The Good 1B",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "9b31cb14fd22514d",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]

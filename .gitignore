@@ -1,0 +1,5 @@
+pycache/
+*.pyc
+*.csv
+.DS_Store
+mobile_robot_4wd.urdf
